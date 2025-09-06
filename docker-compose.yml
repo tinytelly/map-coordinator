@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mcp-coordinator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mcp-coordinator
+    environment:
+      - AWS_PROFILE=default
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-us-east-1}
+      - FASTMCP_LOG_LEVEL=ERROR
+      - TZ=UTC
+    volumes:
+      - ~/.aws:/root/.aws:ro  # Mount AWS credentials
+      - /var/run/docker.sock:/var/run/docker.sock  # Allow docker commands
+    stdin_open: true
+    tty: true
+    command: ["node", "dist/index.js"]
+    restart: unless-stopped
+    depends_on:
+      - time-mcp-server  # Ensure time server is running
+    networks:
+      - mcp-network
+
+  # Your existing time server (if not already running separately)
+  time-mcp-server:
+    image: time-mcp-server:latest  # Replace with your actual time server image
+    container_name: time-mcp-server
+    networks:
+      - mcp-network
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+networks:
+  mcp-network:
+    driver: bridge

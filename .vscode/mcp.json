@@ -1,0 +1,29 @@
+{
+  "servers": {
+    "mcp-coordinator": {
+      "command": "docker",
+      "args": ["exec", "-i", "mcp-coordinator", "node", "dist/index.js"],
+      "env": {
+        "AWS_PROFILE": "default",
+        "FASTMCP_LOG_LEVEL": "ERROR"
+      },
+      "type": "stdio"
+    },
+    "time-server-docker": {
+      "command": "docker",
+      "args": ["exec", "-i", "time-mcp-server", "node", "dist/index.js"],
+      "env": {}
+    },
+    "awslabs.cloudwatch-mcp-server": {
+      "command": "uvx",
+      "args": [
+        "awslabs.cloudwatch-mcp-server@latest"
+      ],
+      "env": {
+        "AWS_PROFILE": "default",
+        "FASTMCP_LOG_LEVEL": "ERROR"
+      },
+      "type": "stdio"
+    }
+  }
+}
